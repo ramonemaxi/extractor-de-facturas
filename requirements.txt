@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+python-dotenv
+openai
+openpyxl
+pymupdf==1.23.21

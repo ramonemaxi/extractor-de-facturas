@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extractor de Facturas</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .header { text-align: center; margin-bottom: 30px; }
+        .upload-section { background: #f9f9f9; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .file-input { width: 100%; padding: 10px; border: 2px dashed #ccc; border-radius: 5px; text-align: center; }
+        .process-btn { background: #007bff; color: white; padding: 12px 30px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        .process-btn:hover { background: #0056b3; }
+        .errors { background: #f8d7da; color: #721c24; padding: 15px; border-radius: 5px; margin: 20px 0; }
+        .results { margin-top: 30px; }
+        .download-btn { background: #28a745; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block; margin: 10px 0; }
+        .download-btn:hover { background: #1e7e34; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 12px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background: #f2f2f2; font-weight: bold; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        .model-info { background: #e3f2fd; padding: 10px; border-radius: 5px; margin-bottom: 20px; text-align: center; color: #1565c0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Extractor de Facturas</h1>
+            <p>Sube imágenes de facturas argentinas y extrae automáticamente los datos</p>
+            <div class="model-info">
+                <strong>Modelo:</strong> {{ model }} (LM Studio)
+            </div>
+        </div>
+
+        {% if errors %}
+        <div class="errors">
+            <h3>Errores:</h3>
+            <ul>
+                {% for error in errors %}
+                <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <form action="/process" method="post" enctype="multipart/form-data">
+            <div class="upload-section">
+                <h3>📁 Seleccionar Imágenes</h3>
+                <input
+                    type="file"
+                    name="files"
+                    multiple
+                    accept="image/*"
+                    required
+                    class="file-input"
+                    onchange="updateFileList(this)"
+                >
+                <div id="file-list" style="margin-top: 10px; color: #666;"></div>
+                <br><br>
+                <button type="submit" class="process-btn">🚀 Procesar Facturas</button>
+            </div>
+        </form>
+
+        {% if results %}
+        <div class="results">
+            <h2>📊 Resultados Extraídos</h2>
+
+            {% if download_id %}
+            <a href="/download/{{ download_id }}" class="download-btn">📥 Descargar Excel</a>
+            {% endif %}
+
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Archivo</th>
+                            {% for col in columns %}
+                            <th>{{ col }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in results %}
+                        <tr>
+                            <td><strong>{{ row.get('_filename', 'N/A') }}</strong></td>
+                            {% for col in columns %}
+                            <td>{{ row.get(col, '') or '-' }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <div style="text-align: center; margin-top: 40px; color: #666;">
+            <small>{{ model }} • LM Studio</small>
+        </div>
+    </div>
+
+    <script>
+        function updateFileList(input) {
+            const fileList = document.getElementById('file-list');
+            const files = Array.from(input.files);
+
+            if (files.length > 0) {
+                const fileNames = files.map(f => `• ${f.name}`).join('<br>');
+                fileList.innerHTML = `<strong>Archivos seleccionados (${files.length}):</strong><br>${fileNames}`;
+            } else {
+                fileList.innerHTML = '';
+            }
+        }
+    </script>
+</body>
+</html>
